@@ -1,135 +1,101 @@
-let callbackActivo = null;
-let flujoMicrofono = null;
-let contextoAudio = null;
-let fuenteAudio = null;
-let analizador = null;
-let temporizadorAudio = null;
-let ultimoAplausoEn = 0;
-let cantidadAplausos = 0;
-let escuchandoAudio = false;
-let datosAudio = null;
 
-function mostrarEstadoAudio(mensaje, error = false) {
-  const estado = document.querySelector("#audio-status");
-  if (estado) {
-    estado.textContent = mensaje;
-    estado.setAttribute("aria-live", error ? "assertive" : "polite");
-  }
-}
+export class ClapDetector {
 
-function registrarAplauso() {
-  const ahora = Date.now();
-  if (ahora - ultimoAplausoEn < 180) {
-    return;
+  options = {
+    // energy threshold for claps
+    clapThreshold: 70,
+    // typical freq range for claps
+    highFrequencyRange: [2200, 2800],
+    minClapInterval: 300,
+    maxDoubleClapInterval: 500
   }
 
-  ultimoAplausoEn = ahora;
-  cantidadAplausos += 1;
-  clearTimeout(temporizadorAudio);
-  temporizadorAudio = setTimeout(() => {
-    const aplausosDetectados = cantidadAplausos;
-    cantidadAplausos = 0;
-    if (aplausosDetectados === 1 || aplausosDetectados === 2) {
-      callbackActivo({ sonido: aplausosDetectados === 1 ? "un_aplauso" : "dos_aplausos" });
-      mostrarEstadoAudio(`Detectado: ${aplausosDetectados} aplauso${aplausosDetectados === 1 ? "" : "s"}.`);
+  doubleClapListeners = [];
+  lastClapTime = 0
+  frameRequeust = null
+  bufferLength = 0
+  analyserNode = null
+  frequencyData = null
+  audioContext = null
+
+  constructor(options = {}) {
+    this.options = Object.assign(this.options, options)
+    this.lastClapTime = 0
+    this.detectClap = this.detectClap.bind(this)
+
+    this.audioContext = new AudioContext()
+    this.analyserNode = this.audioContext.createAnalyser()
+    // high frequency, short fft size
+    this.analyserNode.fftSize = 2048
+    this.analyserNode.minDecibels = -90
+    this.analyserNode.maxDecibels = -10
+    this.analyserNode.smoothingTimeConstant = 0.85
+
+    this.bufferLength = this.analyserNode.frequencyBinCount
+    this.frequencyData = new Uint8Array(this.bufferLength)
+
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+      const mediaStreamSource = this.audioContext.createMediaStreamSource(stream)
+      // connect the mediaStreamSource to the analyserNode
+      mediaStreamSource.connect(this.analyserNode)
+      this.start()
+    })
+
+  }
+
+  start() {
+    this.frameRequeust = requestAnimationFrame(this.detectClap)
+  }
+
+  stop() {
+    cancelAnimationFrame(this.frameRequeust)
+  }
+
+  detectClap() {
+    this.analyserNode.getByteFrequencyData(this.frequencyData)
+
+    const highFrequencyData = this.frequencyData.slice(
+      Math.round(this.options.highFrequencyRange[0] / this.audioContext.sampleRate * this.bufferLength),
+      Math.round(this.options.highFrequencyRange[1] / this.audioContext.sampleRate * this.bufferLength)
+    )
+    const highFrequencyEnergy = highFrequencyData.reduce((sum, value) => sum + value) / highFrequencyData.length
+    console.log(highFrequencyEnergy)
+
+    const metClapThreshold = highFrequencyEnergy > this.options.clapThreshold
+    const timeSinceLastClap = Date.now() - this.lastClapTime
+    const metMinClapInterval = timeSinceLastClap > this.options.minClapInterval
+    if (metClapThreshold && metMinClapInterval) {
+      console.log('Clap detected!')
+      this.lastClapTime = Date.now()
+      this.clapListeners.forEach(listener => listener())
+      const underMaxDoubleClapInterval = timeSinceLastClap < this.options.maxDoubleClapInterval
+      if(underMaxDoubleClapInterval) {
+        console.log('Double Clap detected!')
+        this.doubleClapListeners.forEach(listener => listener())
+        // increase last clap time to prevent unlimited double claps
+        this.lastClapTime += this.options.maxDoubleClapInterval
+      }
     }
-  }, 650);
-}
 
-function analizarMicrofono() {
-  if (!analizador || !datosAudio || !escuchandoAudio) {
-    return;
+    this.frameRequeust = requestAnimationFrame(this.detectClap)
   }
 
-  analizador.getFloatTimeDomainData(datosAudio);
-  let sumaCuadrados = 0;
-  for (let indice = 0; indice < datosAudio.length; indice += 1) {
-    sumaCuadrados += datosAudio[indice] * datosAudio[indice];
+  clapListeners = []
+  // add listener
+  onClap(listener) {
+    this.clapListeners.push(listener)
   }
-  const volumen = Math.sqrt(sumaCuadrados / datosAudio.length);
-  if (volumen > 0.18) {
-    registrarAplauso();
-  }
-
-  requestAnimationFrame(analizarMicrofono);
-}
-
-async function alternarMicrofono() {
-  const boton = document.querySelector("#microphone-toggle");
-  const indicador = document.querySelector("#microphone-indicator");
-
-  if (escuchandoAudio) {
-    escuchandoAudio = false;
-    clearTimeout(temporizadorAudio);
-    cantidadAplausos = 0;
-    if (flujoMicrofono) {
-      flujoMicrofono.getTracks().forEach((pista) => pista.stop());
-      flujoMicrofono = null;
-    }
-    if (contextoAudio) {
-      await contextoAudio.close();
-      contextoAudio = null;
-    }
-    fuenteAudio = null;
-    analizador = null;
-    datosAudio = null;
-    boton.textContent = "Activar micrófono";
-    indicador.classList.remove("is-active");
-    indicador.setAttribute("aria-label", "Micrófono desactivado");
-    mostrarEstadoAudio("Micrófono desactivado.");
-    return;
+  // remove listener
+  offClap(listener) {
+    this.clapListeners = this.clapListeners.filter(l => l !== listener)
   }
 
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    mostrarEstadoAudio("Este navegador no permite acceder al micrófono.", true);
-    return;
+  onDoubleClap(listener) {
+    this.doubleClapListeners.push(listener)
+  }
+  
+  offDoubleClap(listener) {
+    this.doubleClapListeners = this.doubleClapListeners.filter(l => l !== listener)
   }
 
-  try {
-    flujoMicrofono = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const ConstructorAudioContext = window.AudioContext || window.webkitAudioContext;
-    if (!ConstructorAudioContext) {
-      throw new Error("Web Audio API no está disponible en este navegador.");
-    }
-    contextoAudio = new ConstructorAudioContext();
-    fuenteAudio = contextoAudio.createMediaStreamSource(flujoMicrofono);
-    analizador = contextoAudio.createAnalyser();
-    analizador.fftSize = 1024;
-    datosAudio = new Float32Array(analizador.fftSize);
-    fuenteAudio.connect(analizador);
-    escuchandoAudio = true;
-    boton.textContent = "Desactivar micrófono";
-    indicador.classList.add("is-active");
-    indicador.setAttribute("aria-label", "Micrófono activo");
-    mostrarEstadoAudio("Micrófono activo. Da uno o dos aplausos para probar.");
-    analizarMicrofono();
-  } catch (error) {
-    if (flujoMicrofono) {
-      flujoMicrofono.getTracks().forEach((pista) => pista.stop());
-      flujoMicrofono = null;
-    }
-    if (contextoAudio) {
-      await contextoAudio.close();
-      contextoAudio = null;
-    }
-    mostrarEstadoAudio(`No se pudo iniciar el micrófono: ${error.message}`, true);
-  }
-}
-
-export function iniciarControlAudio(callbackComando) {
-  callbackActivo = callbackComando;
-  document.querySelector("#microphone-toggle").addEventListener("click", alternarMicrofono);
-}
-
-export function simularAplausos(cantidad, ambiente) {
-  if (cantidad !== 1 && cantidad !== 2) {
-    throw new Error("El simulador admite uno o dos aplausos.");
-  }
-  if (!callbackActivo) {
-    throw new Error("El control por audio todavía no está inicializado.");
-  }
-  callbackActivo({
-    sonido: cantidad === 1 ? "un_aplauso" : "dos_aplausos",
-    ambiente
-  });
 }
