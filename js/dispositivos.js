@@ -47,7 +47,16 @@ function resolverComando({ gesto, sonido, ambiente }) {
       return { artefacto: "luz", accion: "apagar" };
     }
     if (gesto === "abrir" || gesto === "cerrar") {
-      const artefacto = ambiente === "cocina" ? "puerta" : "cortinas";
+      const dispositivos = obtenerEstadoCasa()[ambiente];
+      if (!dispositivos) {
+        throw new Error(`Ambiente no reconocido: ${ambiente}`);
+      }
+      const artefacto = ["puerta", "cortinas"].find((candidato) => (
+        Object.hasOwn(dispositivos, candidato)
+      ));
+      if (!artefacto) {
+        return null;
+      }
       return { artefacto, accion: gesto };
     }
     throw new Error(`Gesto no reconocido: ${gesto}`);
@@ -64,6 +73,9 @@ function resolverComando({ gesto, sonido, ambiente }) {
 
 export function procesarComando({ gesto, sonido, ambiente }) {
   const comando = resolverComando({ gesto, sonido, ambiente });
+  if (!comando) {
+    return { estado: obtenerEstadoCasa(), evento: null };
+  }
   const accion = ejecutarAccionDispositivo({ ambiente, ...comando });
 
   const evento = {

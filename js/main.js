@@ -9,9 +9,28 @@ function iniciarAplicacion() {
 
   const enviarComando = (comando) => {
     const ambiente = comando.ambiente || obtenerAmbienteActivo();
-    const { estado, evento } = procesarComando({ ...comando, ambiente });
-    actualizarVistaCasa(estado);
-    agregarHistorial(evento);
+    try {
+      const { estado, evento } = procesarComando({ ...comando, ambiente });
+      if (!evento) {
+        const estadoComando = document.querySelector(
+          comando.gesto ? "#gesture-status" : "#audio-status"
+        );
+        if (estadoComando) {
+          estadoComando.textContent = `No hay un dispositivo para abrir o cerrar en ${ambiente}.`;
+        }
+        return;
+      }
+
+      actualizarVistaCasa(estado);
+      agregarHistorial(evento);
+    } catch (error) {
+      const estadoComando = document.querySelector(
+        comando.gesto ? "#gesture-status" : "#audio-status"
+      );
+      if (estadoComando) {
+        estadoComando.textContent = `No se pudo ejecutar el comando: ${error.message}`;
+      }
+    }
   };
 
   iniciarControlGestos(enviarComando);
@@ -19,13 +38,13 @@ function iniciarAplicacion() {
 
   document.querySelectorAll("[data-simular-gesto]").forEach((boton) => {
     boton.addEventListener("click", () => {
-      simularGesto(boton.dataset.simularGesto);
+      simularGesto(boton.dataset.simularGesto, obtenerAmbienteActivo());
     });
   });
 
   document.querySelectorAll("[data-simular-aplausos]").forEach((boton) => {
     boton.addEventListener("click", () => {
-      simularAplausos(Number(boton.dataset.simularAplausos));
+      simularAplausos(Number(boton.dataset.simularAplausos), obtenerAmbienteActivo());
     });
   });
 }
