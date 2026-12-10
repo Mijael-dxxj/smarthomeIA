@@ -1,6 +1,6 @@
 const videoElement = document.createElement('video')
 
-export let gestures = {
+const defaultGestures = {
     thumbsup: false,
     thumbsdown: false,
     openHand: false,
@@ -10,11 +10,12 @@ export let gestures = {
     atRight: false,
     fingerCount: 0
 }
+export let gestures = { ...defaultGestures }
 
 function dist3_(a, b) { return ((a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2) ** 0.5}
 
 export function getGestures(hand){
-    if (!hand || hand.length < 21) return { ...gestures }
+    if (!hand || hand.length < 21) return { ...defaultGestures }
     const scale = Math.max(dist3_(hand[0], hand[9]), 0.001)
     const thumbCurl = dist3_(hand[4], hand[0]) / scale - dist3_(hand[2], hand[0]) / scale
     const indexCurl = dist3_(hand[8], hand[0]) / scale - dist3_(hand[5], hand[0]) / scale
