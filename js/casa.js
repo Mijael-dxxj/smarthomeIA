@@ -6,7 +6,62 @@ const ETIQUETAS_ESTADO = {
   cerrado: "Cerrado"
 };
 
-export function actualizarVistaCasa(estado) {
+const estadoCasa = {
+  sala: { luz: "apagado", tv: "apagado", ventilador: "apagado" },
+  cocina: { luz: "apagado", microondas: "apagado", puerta: "cerrado" },
+  dormitorio: { luz: "apagado", cortinas: "cerrado", ventilador: "apagado" }
+};
+
+let ambienteActivo = "sala";
+
+export function obtenerEstadoCasa() {
+  return Object.fromEntries(
+    Object.entries(estadoCasa).map(([ambiente, dispositivos]) => [ambiente, { ...dispositivos }])
+  );
+}
+
+export function obtenerAmbienteActivo() {
+  return ambienteActivo;
+}
+
+export function obtenerEstadoDispositivo(ambiente, artefacto) {
+  if (!Object.hasOwn(estadoCasa, ambiente)) {
+    throw new Error(`Ambiente no reconocido: ${ambiente}`);
+  }
+  if (!Object.hasOwn(estadoCasa[ambiente], artefacto)) {
+    throw new Error(`El artefacto "${artefacto}" no existe en "${ambiente}".`);
+  }
+  return estadoCasa[ambiente][artefacto];
+}
+
+export function guardarEstadoDispositivo(ambiente, artefacto, estado) {
+  obtenerEstadoDispositivo(ambiente, artefacto);
+  estadoCasa[ambiente][artefacto] = estado;
+}
+
+export function iniciarCasa() {
+  const selector = document.querySelector("#ambiente-activo");
+  const habitaciones = document.querySelectorAll(".room[data-ambiente]");
+
+  function cambiarAmbiente() {
+    if (Object.hasOwn(estadoCasa, selector.value)) {
+      ambienteActivo = selector.value;
+    } else {
+      selector.value = ambienteActivo;
+    }
+    habitaciones.forEach((habitacion) => {
+      const activa = habitacion.dataset.ambiente === ambienteActivo;
+      habitacion.hidden = !activa;
+      habitacion.classList.toggle("is-active", activa);
+    });
+  }
+
+  selector.addEventListener("change", cambiarAmbiente);
+  cambiarAmbiente();
+  actualizarVistaCasa();
+}
+
+export function actualizarVistaCasa(estado = estadoCasa) {
   document.querySelectorAll(".room[data-ambiente]").forEach((habitacion) => {
     const ambiente = habitacion.dataset.ambiente;
     const dispositivos = estado[ambiente];

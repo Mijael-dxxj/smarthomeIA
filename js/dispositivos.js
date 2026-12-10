@@ -1,11 +1,8 @@
-import { actualizarVistaCasa } from "./casa.js";
-import { agregarHistorial } from "./historial.js";
-
-const estadoCasa = {
-  sala: { luz: "apagado", tv: "apagado", ventilador: "apagado" },
-  cocina: { luz: "apagado", microondas: "apagado", puerta: "cerrado" },
-  dormitorio: { luz: "apagado", cortinas: "cerrado", ventilador: "apagado" }
-};
+import {
+  guardarEstadoDispositivo,
+  obtenerEstadoCasa,
+  obtenerEstadoDispositivo
+} from "./casa.js";
 
 const DISPOSITIVO_SECUNDARIO = {
   sala: "tv",
@@ -13,60 +10,61 @@ const DISPOSITIVO_SECUNDARIO = {
   dormitorio: "cortinas"
 };
 
-function alternarEstado(actual) {
-  if (actual === "encendido") {
-    return "apagado";
+const ESTADOS_ENERGIA = ["apagado", "encendido"];
+const ESTADOS_APERTURA = ["cerrado", "abierto"];
+const ESTADO_POR_ACCION = new Map([
+  ["encender", "encendido"],
+  ["apagar", "apagado"],
+  ["activar", "encendido"],
+  ["desactivar", "apagado"],
+  ["abrir", "abierto"],
+  ["cerrar", "cerrado"]
+]);
+
+export function ejecutarAccionDispositivo({ ambiente, artefacto, accion }) {
+  const estadoActual = obtenerEstadoDispositivo(ambiente, artefacto);
+  const estadosPermitidos = ESTADOS_APERTURA.includes(estadoActual)
+    ? ESTADOS_APERTURA
+    : ESTADOS_ENERGIA;
+  const nuevoEstado = accion === "alternar"
+    ? estadosPermitidos.find((estado) => estado !== estadoActual)
+    : ESTADO_POR_ACCION.get(accion) ?? accion;
+
+  if (!estadosPermitidos.includes(nuevoEstado)) {
+    throw new Error(`La acción "${accion}" no es válida para "${artefacto}".`);
   }
-  if (actual === "apagado") {
-    return "encendido";
-  }
-  if (actual === "abierto") {
-    return "cerrado";
-  }
-  if (actual === "cerrado") {
-    return "abierto";
-  }
-  throw new Error(`No se puede alternar el estado "${actual}".`);
+
+  guardarEstadoDispositivo(ambiente, artefacto, nuevoEstado);
+  return nuevoEstado;
 }
 
 function resolverComando({ gesto, sonido, ambiente }) {
   if (gesto) {
     if (gesto === "palma_abierta") {
-      return { artefacto: "luz", accion: "encendido" };
+      return { artefacto: "luz", accion: "encender" };
     }
     if (gesto === "puño") {
-      return { artefacto: "luz", accion: "apagado" };
+      return { artefacto: "luz", accion: "apagar" };
     }
     if (gesto === "abrir" || gesto === "cerrar") {
       const artefacto = ambiente === "cocina" ? "puerta" : "cortinas";
-      return { artefacto, accion: gesto === "abrir" ? "abierto" : "cerrado" };
+      return { artefacto, accion: gesto };
     }
     throw new Error(`Gesto no reconocido: ${gesto}`);
   }
 
   if (sonido === "un_aplauso") {
-    return { artefacto: "luz", alternar: true };
+    return { artefacto: "luz", accion: "alternar" };
   }
   if (sonido === "dos_aplausos") {
-    return { artefacto: DISPOSITIVO_SECUNDARIO[ambiente], alternar: true };
+    return { artefacto: DISPOSITIVO_SECUNDARIO[ambiente], accion: "alternar" };
   }
   throw new Error("El comando debe incluir un gesto o un sonido reconocido.");
 }
 
 export function procesarComando({ gesto, sonido, ambiente }) {
-  if (!Object.prototype.hasOwnProperty.call(estadoCasa, ambiente)) {
-    throw new Error(`Ambiente no reconocido: ${ambiente}`);
-  }
-
   const comando = resolverComando({ gesto, sonido, ambiente });
-  const estadoActual = estadoCasa[ambiente][comando.artefacto];
-  if (estadoActual === undefined) {
-    throw new Error(`El artefacto "${comando.artefacto}" no existe en "${ambiente}".`);
-  }
-
-  const accion = comando.alternar ? alternarEstado(estadoActual) : comando.accion;
-  estadoCasa[ambiente][comando.artefacto] = accion;
-  actualizarVistaCasa(estadoCasa);
+  const accion = ejecutarAccionDispositivo({ ambiente, ...comando });
 
   const evento = {
     origen: gesto ? "Gesto" : "Audio",
@@ -75,6 +73,5 @@ export function procesarComando({ gesto, sonido, ambiente }) {
     artefacto: comando.artefacto,
     accion
   };
-  agregarHistorial(evento);
-  return { estado: estadoCasa, evento };
+  return { estado: obtenerEstadoCasa(), evento };
 }
