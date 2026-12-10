@@ -91,23 +91,25 @@ export function probarClaseDispositivo(ambiente, artefacto, estado) {
     throw new Error(`Estado de prueba no válido: ${estado}`);
   }
 
-  const tarjeta = Array.from(
+  const tarjetas = Array.from(
     document.querySelectorAll(".room[data-ambiente] .device-card[data-artefacto]")
-  ).find((elemento) => (
+  ).filter((elemento) => (
     elemento.closest(".room").dataset.ambiente === ambiente
     && elemento.dataset.artefacto === artefacto
   ));
 
-  if (!tarjeta) {
+  if (tarjetas.length === 0) {
     throw new Error(`No existe el artefacto "${artefacto}" en el ambiente "${ambiente}".`);
   }
 
-  tarjeta.classList.remove(...CLASES_ESTADO);
-  tarjeta.classList.add(estado);
-  const etiqueta = tarjeta.querySelector(".device-state");
-  if (etiqueta) {
-    etiqueta.textContent = ETIQUETAS_ESTADO[estado];
-  }
+  tarjetas.forEach((tarjeta) => {
+    tarjeta.classList.remove(...CLASES_ESTADO);
+    tarjeta.classList.add(estado);
+    const etiqueta = tarjeta.querySelector(".device-state");
+    if (etiqueta) {
+      etiqueta.textContent = ETIQUETAS_ESTADO[estado];
+    }
+  });
 }
 
 export function probarEstadosCasa() {

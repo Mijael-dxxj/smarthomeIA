@@ -45,6 +45,111 @@
             </div>
             <span class="room-symbol" aria-hidden="true">01</span>
           </div>
+          <svg class="room-illustration" viewBox="0 0 960 420" role="img" aria-labelledby="sala-scene-title sala-scene-description">
+            <title id="sala-scene-title">Ilustración de la sala</title>
+            <desc id="sala-scene-description">Sala pastel con sofá, alfombra, mesa, estante, planta, televisor, luz y ventilador.</desc>
+            <defs>
+              <linearGradient id="sala-wall-gradient" x2="0" y2="1">
+                <stop offset="0" stop-color="#e6f3f2"/>
+                <stop offset="1" stop-color="#d8e9e9"/>
+              </linearGradient>
+              <linearGradient id="sala-floor-gradient" x2="0" y2="1">
+                <stop offset="0" stop-color="#d9c9ad"/>
+                <stop offset="1" stop-color="#cbb797"/>
+              </linearGradient>
+              <radialGradient id="sala-light-gradient">
+                <stop offset="0" stop-color="#fff5c3" stop-opacity=".85"/>
+                <stop offset="1" stop-color="#ffe89a" stop-opacity="0"/>
+              </radialGradient>
+              <filter id="sala-soft-shadow" x="-30%" y="-30%" width="160%" height="180%">
+                <feGaussianBlur in="SourceAlpha" stdDeviation="7"/>
+                <feOffset dy="7"/>
+                <feComponentTransfer><feFuncA type="linear" slope=".18"/></feComponentTransfer>
+                <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <rect width="960" height="282" fill="url(#sala-wall-gradient)"/>
+            <rect y="282" width="960" height="138" fill="url(#sala-floor-gradient)"/>
+            <path d="M0 282h960" stroke="#bca987" stroke-width="8"/>
+            <path d="M0 296h960" stroke="#eadfc9" stroke-width="4"/>
+            <path d="M0 355h960M0 395h960" stroke="#bba987" stroke-opacity=".28" stroke-width="2"/>
+
+            <g aria-hidden="true">
+              <rect x="706" y="46" width="188" height="148" rx="8" fill="#fffaf0" stroke="#b4c9c7" stroke-width="9"/>
+              <rect x="718" y="58" width="164" height="124" rx="3" fill="#b9dce4"/>
+              <path d="M800 58v124M718 120h164" stroke="#f8f2e7" stroke-width="7"/>
+              <circle cx="850" cy="82" r="20" fill="#f6d992"/>
+              <path d="M720 165q35-35 70-2t92-3v22H718z" fill="#91bdac"/>
+              <rect x="282" y="66" width="150" height="100" rx="8" fill="#fffaf1" stroke="#c6a985" stroke-width="7"/>
+              <rect x="294" y="78" width="126" height="76" rx="3" fill="#d5e9e2"/>
+              <path d="M307 138q26-48 53-4 19-28 48-6v26H307z" fill="#87b69f"/>
+              <rect x="75" y="119" width="95" height="151" rx="7" fill="#c69a70"/>
+              <rect x="86" y="130" width="73" height="39" rx="4" fill="#f4ead9"/>
+              <rect x="86" y="177" width="73" height="39" rx="4" fill="#f4ead9"/>
+              <rect x="86" y="224" width="73" height="35" rx="4" fill="#f4ead9"/>
+              <path d="M100 149q17-28 34 0m-34 47q17-28 34 0m-34 45q17-28 34 0" fill="none" stroke="#749a83" stroke-width="5" stroke-linecap="round"/>
+            </g>
+
+            <g class="device-card apagado scene-device scene-light" data-artefacto="luz" aria-hidden="true">
+              <ellipse class="scene-light-bloom" cx="523" cy="69" rx="150" ry="118" fill="url(#sala-light-gradient)"/>
+              <path d="M485 66q38 34 76 0v42h-76z" fill="#e2bb70" opacity=".14"/>
+              <path d="M478 47q45-28 90 0l-11 20h-68z" fill="#fff6dc" stroke="#b89a5d" stroke-width="4"/>
+              <path d="M523 67v29" stroke="#9d8457" stroke-width="4"/>
+              <circle class="scene-bulb" cx="523" cy="67" r="10" fill="#c2cbd0"/>
+              <text class="scene-device-label" x="523" y="126">Luz</text>
+              <text class="device-state scene-device-state" x="523" y="143">Apagado</text>
+            </g>
+
+            <g class="device-card apagado scene-device scene-fan" data-artefacto="ventilador" aria-hidden="true">
+              <path d="M625 0v35" stroke="#7e9191" stroke-width="7"/>
+              <circle cx="625" cy="41" r="11" fill="#708589"/>
+              <g class="scene-fan-rotor" transform="translate(625 42)">
+                <g class="scene-fan-blades">
+                  <path d="M0-5q-20-42 0-48 18 2 7 48M5 0q42-20 48 0-2 18-48 7M0 5q20 42 0 48-18-2-7-48M-5 0q-42 20-48 0 2-18 48-7" fill="#8da8a5"/>
+                </g>
+                <circle r="9" fill="#647f80"/>
+              </g>
+              <text class="scene-device-label" x="625" y="112">Ventilador</text>
+              <text class="device-state scene-device-state" x="625" y="129">Apagado</text>
+            </g>
+
+            <g aria-hidden="true" filter="url(#sala-soft-shadow)">
+              <ellipse cx="517" cy="365" rx="288" ry="43" fill="#b78e91"/>
+              <ellipse cx="517" cy="365" rx="242" ry="29" fill="#d9afb0"/>
+              <rect x="102" y="224" width="205" height="56" rx="10" fill="#967b69"/>
+              <rect x="124" y="177" width="160" height="67" rx="12" fill="#344c5c"/>
+              <rect x="132" y="185" width="144" height="51" rx="6" fill="#213744"/>
+              <rect x="138" y="190" width="132" height="41" rx="4" fill="#243e4d" class="scene-screen"/>
+              <rect x="187" y="244" width="34" height="12" fill="#586b68"/>
+              <rect x="160" y="280" width="12" height="25" fill="#8f765d"/>
+              <rect x="270" y="280" width="12" height="25" fill="#8f765d"/>
+              <rect x="270" y="260" width="25" height="12" rx="6" fill="#e6c594"/>
+              <path d="M292 263q16 4 0 8" fill="none" stroke="#526a72" stroke-width="3"/>
+            </g>
+
+            <g class="device-card apagado scene-device scene-tv" data-artefacto="tv" aria-hidden="true">
+              <rect class="scene-tv-glow" x="136" y="189" width="136" height="44" rx="4" fill="#b8eff4" opacity="0"/>
+              <text class="scene-device-label" x="205" y="216">TV</text>
+              <text class="device-state scene-device-state" x="205" y="232">Apagado</text>
+            </g>
+
+            <g aria-hidden="true" filter="url(#sala-soft-shadow)">
+              <rect x="358" y="223" width="282" height="79" rx="24" fill="#74978f"/>
+              <rect x="382" y="197" width="235" height="74" rx="24" fill="#8daf9e"/>
+              <rect x="371" y="244" width="29" height="60" rx="12" fill="#66877e"/>
+              <rect x="599" y="244" width="29" height="60" rx="12" fill="#66877e"/>
+              <rect x="397" y="213" width="88" height="52" rx="16" fill="#d5e5d4"/>
+              <rect x="502" y="213" width="88" height="52" rx="16" fill="#c5dad0"/>
+              <path d="M393 301v18m215-18v18" stroke="#765d4e" stroke-width="10" stroke-linecap="round"/>
+              <rect x="458" y="323" width="178" height="22" rx="11" fill="#9a765c"/>
+              <rect x="470" y="310" width="154" height="18" rx="8" fill="#c69f75"/>
+              <path d="M539 289h13l4 24h-21z" fill="#d88768"/>
+              <path d="M545 290q-16-16-19-3 10 5 19 3m0 0q15-16 20-3-10 6-20 3" fill="#759b77"/>
+              <path d="M852 282v-54m0 31q-25-20-31-5 9 15 31 5m0-14q23-24 32-9-5 17-32 9m-1 35q-28-14-31 2 12 13 31-2m0-17q26-17 31-2-8 15-31 2" fill="none" stroke="#568568" stroke-width="9" stroke-linecap="round"/>
+              <path d="M824 276h57l-7 32h-43z" fill="#c88e6e"/>
+              <path d="M835 284h35" stroke="#e5b094" stroke-width="4"/>
+            </g>
+          </svg>
           <div class="device-grid">
             <article class="device-card apagado" data-artefacto="luz">
               <span class="device-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="recursos/iconos/sprite.svg#light"></use></svg></span>
@@ -69,6 +174,98 @@
             </div>
             <span class="room-symbol" aria-hidden="true">02</span>
           </div>
+          <svg class="room-illustration" viewBox="0 0 960 420" role="img" aria-labelledby="cocina-scene-title cocina-scene-description">
+            <title id="cocina-scene-title">Ilustración de la cocina</title>
+            <desc id="cocina-scene-description">Cocina pastel con gabinetes, mesada, fregadero, microondas virtual, puerta y luz.</desc>
+            <defs>
+              <linearGradient id="cocina-wall-gradient" x2="0" y2="1">
+                <stop offset="0" stop-color="#f8eee0"/>
+                <stop offset="1" stop-color="#f1e2cf"/>
+              </linearGradient>
+              <linearGradient id="cocina-floor-gradient" x2="0" y2="1">
+                <stop offset="0" stop-color="#d6c5a7"/>
+                <stop offset="1" stop-color="#c4b08f"/>
+              </linearGradient>
+              <filter id="cocina-soft-shadow" x="-30%" y="-30%" width="160%" height="180%">
+                <feGaussianBlur in="SourceAlpha" stdDeviation="7"/>
+                <feOffset dy="7"/>
+                <feComponentTransfer><feFuncA type="linear" slope=".18"/></feComponentTransfer>
+                <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <rect width="960" height="280" fill="url(#cocina-wall-gradient)"/>
+            <rect y="280" width="960" height="140" fill="url(#cocina-floor-gradient)"/>
+            <path d="M0 280h960" stroke="#b9a383" stroke-width="8"/>
+            <path d="M0 296h960M0 355h960M0 395h960" stroke="#e9dcc6" stroke-width="3"/>
+            <g aria-hidden="true">
+              <rect x="50" y="53" width="170" height="147" rx="8" fill="#fff8ed" stroke="#c6a77e" stroke-width="8"/>
+              <rect x="62" y="65" width="146" height="123" fill="#c4dfe2"/>
+              <path d="M135 65v123M62 125h146" stroke="#fff4e3" stroke-width="7"/>
+              <circle cx="175" cy="90" r="18" fill="#f4d18a"/>
+              <path d="M63 164q34-30 70-3 30-28 74-8v35H62z" fill="#95b99f"/>
+              <path d="M282 88h50v-31h35v31h50" fill="none" stroke="#b88356" stroke-width="10" stroke-linecap="round"/>
+              <path d="M311 87q21 0 21 21" fill="none" stroke="#789d91" stroke-width="5"/>
+              <path d="M620 55h130v135H620z" fill="#fff9ee" stroke="#d7bb96" stroke-width="7"/>
+              <path d="M632 68h106v108H632z" fill="#d8e9e3"/>
+              <path d="M632 151q22-32 47-8 20-27 59-5v38H632z" fill="#92b59b"/>
+              <path d="M861 100q22-24 44 0" fill="none" stroke="#d49269" stroke-width="8" stroke-linecap="round"/>
+              <path d="M874 100v22m19-22v22" stroke="#d49269" stroke-width="5"/>
+              <circle cx="883" cy="84" r="17" fill="#f2cd88"/>
+            </g>
+
+            <g class="device-card apagado scene-device scene-light" data-artefacto="luz" aria-hidden="true">
+              <ellipse class="scene-light-bloom" cx="480" cy="64" rx="175" ry="108" fill="#ffe5a0" opacity="0"/>
+              <path d="M436 44q44-30 88 0l-12 22h-64z" fill="#fff8e9" stroke="#b9935f" stroke-width="4"/>
+              <path d="M480 65v28" stroke="#9f8052" stroke-width="4"/>
+              <circle class="scene-bulb" cx="480" cy="65" r="10" fill="#c4cbd0"/>
+              <text class="scene-device-label" x="480" y="113">Luz</text>
+              <text class="device-state scene-device-state" x="480" y="130">Apagado</text>
+            </g>
+
+            <g aria-hidden="true" filter="url(#cocina-soft-shadow)">
+              <rect x="82" y="220" width="704" height="25" rx="8" fill="#f8f1e4"/>
+              <rect x="91" y="245" width="685" height="118" fill="#d5a77e"/>
+              <rect x="104" y="256" width="139" height="95" rx="6" fill="#f3d9b7"/>
+              <rect x="258" y="256" width="139" height="95" rx="6" fill="#f3d9b7"/>
+              <rect x="412" y="256" width="139" height="95" rx="6" fill="#f3d9b7"/>
+              <rect x="566" y="256" width="193" height="95" rx="6" fill="#f3d9b7"/>
+              <path d="M173 267v73m154-73v73m154-73v73m96-73v73" stroke="#bc8d66" stroke-width="3"/>
+              <path d="M184 281v16m154-16v16m154-16v16m87-16v16" stroke="#9b7758" stroke-width="5" stroke-linecap="round"/>
+              <rect x="65" y="206" width="730" height="20" rx="7" fill="#b58d69"/>
+              <rect x="309" y="153" width="174" height="53" rx="9" fill="#fff8eb" stroke="#c6a47e" stroke-width="6"/>
+              <path d="M328 173h74q15 0 15 13v8h-89z" fill="#bdd8d5"/>
+              <path d="M336 193q28-16 56 0" fill="none" stroke="#789995" stroke-width="3"/>
+              <path d="M449 161v33m15-33v33" stroke="#d19467" stroke-width="5" stroke-linecap="round"/>
+              <path d="M282 213v-27q0-12 12-12t12 12v27m-25-11h25" fill="none" stroke="#7b9d94" stroke-width="5"/>
+              <circle cx="735" cy="91" r="25" fill="#f4d69f"/>
+              <path d="M735 117v62m-24-36h48m-39 16q15 12 30 0" fill="none" stroke="#788f72" stroke-width="6"/>
+              <rect x="741" y="129" width="18" height="49" rx="5" fill="#91b28a"/>
+            </g>
+
+            <g class="device-card apagado scene-device scene-microwave" data-artefacto="microondas" aria-hidden="true">
+              <rect x="559" y="114" width="178" height="90" rx="12" fill="#e9e7dc" stroke="#889b98" stroke-width="6"/>
+              <rect class="scene-microwave-screen" x="572" y="126" width="116" height="65" rx="7" fill="#cbd9d2"/>
+              <ellipse class="scene-microwave-glow" cx="630" cy="158" rx="47" ry="26" fill="#b2ead6" opacity="0"/>
+              <path d="M581 181q20-25 39 0 19-22 52-5v15h-91z" fill="#e5b56d" opacity=".6"/>
+              <rect x="699" y="132" width="23" height="8" rx="4" fill="#859894"/>
+              <circle class="scene-microwave-indicator" cx="710" cy="166" r="6" fill="#a9b5b1"/>
+              <text class="scene-device-label" x="648" y="105">Microondas</text>
+              <text class="device-state scene-device-state" x="648" y="220">Apagado</text>
+            </g>
+
+            <g class="device-card cerrado scene-device scene-door" data-artefacto="puerta" aria-hidden="true">
+              <rect x="809" y="99" width="110" height="183" rx="5" fill="#d1a878" stroke="#9d7753" stroke-width="8"/>
+              <rect class="scene-door-opening" x="821" y="111" width="86" height="159" rx="2" fill="#786b5d"/>
+              <g class="scene-door-leaf">
+                <rect x="821" y="111" width="86" height="159" rx="2" fill="#c99b69"/>
+                <rect x="834" y="124" width="60" height="57" rx="3" fill="#e7c49a"/>
+                <rect x="834" y="190" width="60" height="65" rx="3" fill="#e7c49a"/>
+                <circle cx="889" cy="191" r="5" fill="#806344"/>
+              </g>
+              <text class="scene-device-label" x="864" y="304">Puerta</text>
+              <text class="device-state scene-device-state" x="864" y="321">Cerrado</text>
+            </g>
+          </svg>
           <div class="device-grid">
             <article class="device-card apagado" data-artefacto="luz">
               <span class="device-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="recursos/iconos/sprite.svg#light"></use></svg></span>
@@ -93,6 +290,94 @@
             </div>
             <span class="room-symbol" aria-hidden="true">03</span>
           </div>
+          <svg class="room-illustration" viewBox="0 0 960 420" role="img" aria-labelledby="dormitorio-scene-title dormitorio-scene-description">
+            <title id="dormitorio-scene-title">Ilustración del dormitorio</title>
+            <desc id="dormitorio-scene-description">Dormitorio pastel con cama, mesita, cortinas, luz y ventilador.</desc>
+            <defs>
+              <linearGradient id="dormitorio-wall-gradient" x2="0" y2="1">
+                <stop offset="0" stop-color="#eee9f5"/>
+                <stop offset="1" stop-color="#e1dced"/>
+              </linearGradient>
+              <linearGradient id="dormitorio-floor-gradient" x2="0" y2="1">
+                <stop offset="0" stop-color="#d3c4b4"/>
+                <stop offset="1" stop-color="#c3b19f"/>
+              </linearGradient>
+              <filter id="dormitorio-soft-shadow" x="-30%" y="-30%" width="160%" height="180%">
+                <feGaussianBlur in="SourceAlpha" stdDeviation="7"/>
+                <feOffset dy="7"/>
+                <feComponentTransfer><feFuncA type="linear" slope=".18"/></feComponentTransfer>
+                <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <rect width="960" height="280" fill="url(#dormitorio-wall-gradient)"/>
+            <rect y="280" width="960" height="140" fill="url(#dormitorio-floor-gradient)"/>
+            <path d="M0 280h960" stroke="#b6a48e" stroke-width="8"/>
+            <path d="M0 296h960M0 355h960M0 395h960" stroke="#e3d8ca" stroke-width="3"/>
+            <g aria-hidden="true">
+              <rect x="640" y="38" width="237" height="174" rx="8" fill="#fffaf2" stroke="#aa9db9" stroke-width="8"/>
+              <rect x="653" y="51" width="211" height="148" fill="#bddbe0"/>
+              <path d="M758 51v148" stroke="#fff7eb" stroke-width="6"/>
+              <circle cx="821" cy="76" r="18" fill="#f4d693"/>
+              <path d="M654 165q49-38 94-2 42-31 116-5v41H654z" fill="#96b6a6"/>
+              <rect x="88" y="78" width="196" height="117" rx="10" fill="#fffaf3" stroke="#bdabc7" stroke-width="7"/>
+              <rect x="101" y="91" width="170" height="91" rx="5" fill="#d9d2e7"/>
+              <path d="M118 160q26-44 53-8 25-32 51-5 15-17 39 2v33H101z" fill="#9caeaa"/>
+              <path d="M90 64h810" stroke="#827591" stroke-width="10" stroke-linecap="round"/>
+            </g>
+
+            <g class="device-card apagado scene-device scene-light" data-artefacto="luz" aria-hidden="true">
+              <ellipse class="scene-light-bloom" cx="481" cy="57" rx="180" ry="110" fill="#fff0bd" opacity="0"/>
+              <path d="M438 39q43-28 86 0l-12 22h-62z" fill="#fff8e9" stroke="#aa9870" stroke-width="4"/>
+              <path d="M481 60v27" stroke="#8d7b59" stroke-width="4"/>
+              <circle class="scene-bulb" cx="481" cy="60" r="10" fill="#c5cbd0"/>
+              <text class="scene-device-label" x="481" y="108">Luz</text>
+              <text class="device-state scene-device-state" x="481" y="125">Apagado</text>
+            </g>
+
+            <g class="device-card apagado scene-device scene-fan" data-artefacto="ventilador" aria-hidden="true">
+              <path d="M467 0v30" stroke="#827a91" stroke-width="7"/>
+              <circle cx="467" cy="38" r="10" fill="#77728b"/>
+              <g class="scene-fan-rotor" transform="translate(467 39)">
+                <g class="scene-fan-blades">
+                  <path d="M0-5q-19-39 0-47 17 2 7 47M5 0q39-19 47 0-2 17-47 7M0 5q19 39 0 47-17-2-7-47M-5 0q-39 19-47 0 2-17 47-7" fill="#a59bb4"/>
+                </g>
+                <circle r="9" fill="#756f86"/>
+              </g>
+              <text class="scene-device-label" x="467" y="106">Ventilador</text>
+              <text class="device-state scene-device-state" x="467" y="123">Apagado</text>
+            </g>
+
+            <g class="device-card cerrado scene-device scene-curtains" data-artefacto="cortinas" aria-hidden="true">
+              <rect class="scene-curtain-left" x="648" y="48" width="102" height="160" rx="5" fill="#957eaa"/>
+              <rect class="scene-curtain-right" x="758" y="48" width="105" height="160" rx="5" fill="#a58db6"/>
+              <path d="M666 57v142m28-142v142m29-142v142m54-142v142m28-142v142m28-142v142" stroke="#cbbbd5" stroke-width="5" opacity=".7"/>
+              <path d="M648 48q49 18 102 0m8 0q52 18 105 0" fill="none" stroke="#806d94" stroke-width="8"/>
+              <text class="scene-device-label" x="755" y="229">Cortinas</text>
+              <text class="device-state scene-device-state" x="755" y="246">Cerrado</text>
+            </g>
+
+            <g aria-hidden="true" filter="url(#dormitorio-soft-shadow)">
+              <ellipse cx="444" cy="365" rx="306" ry="42" fill="#b19cb7"/>
+              <ellipse cx="444" cy="365" rx="262" ry="28" fill="#d9c4d6"/>
+              <rect x="159" y="222" width="548" height="124" rx="20" fill="#8b7997"/>
+              <rect x="185" y="191" width="493" height="109" rx="19" fill="#f7f1e9"/>
+              <rect x="195" y="201" width="147" height="75" rx="15" fill="#e3d9eb"/>
+              <rect x="352" y="201" width="147" height="75" rx="15" fill="#e7dce9"/>
+              <rect x="186" y="276" width="491" height="44" rx="12" fill="#a993b5"/>
+              <path d="M179 342v28m499-28v28" stroke="#78677e" stroke-width="12" stroke-linecap="round"/>
+              <rect x="74" y="281" width="112" height="69" rx="10" fill="#ad8c73"/>
+              <rect x="83" y="271" width="94" height="20" rx="8" fill="#d0af8d"/>
+              <path d="M105 271v-27q0-17 18-17t18 17v27m-36-14h36" fill="none" stroke="#e9d8bd" stroke-width="6"/>
+              <circle cx="123" cy="226" r="7" fill="#ffe49a"/>
+              <rect x="699" y="281" width="112" height="69" rx="10" fill="#ad8c73"/>
+              <rect x="691" y="271" width="128" height="20" rx="8" fill="#d0af8d"/>
+              <rect x="724" y="246" width="58" height="25" rx="10" fill="#d69a88"/>
+              <path d="M742 251q12-25 24 0m-12-8v-15" fill="none" stroke="#779378" stroke-width="5" stroke-linecap="round"/>
+              <path d="M851 280v-62m0 35q-26-20-32-3 11 15 32 3m0-19q23-22 31-7-6 15-31 7m0 40q-24-14-31 1 11 13 31-1" fill="none" stroke="#60836c" stroke-width="9" stroke-linecap="round"/>
+              <path d="M823 276h57l-7 34h-43z" fill="#bc8d7c"/>
+              <circle cx="852" cy="235" r="8" fill="#9abc90"/>
+            </g>
+          </svg>
           <div class="device-grid">
             <article class="device-card apagado" data-artefacto="luz">
               <span class="device-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="recursos/iconos/sprite.svg#light"></use></svg></span>

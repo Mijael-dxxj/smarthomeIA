@@ -1,6 +1,8 @@
 const ENLACE_HANDS = "https://cdn.jsdelivr.net/npm/@mediapipe/hands/";
 const TIEMPO_LIBERACION_GESTO_MS = 350;
 const DESPLAZAMIENTO_GESTO_X = 0.16;
+const EXTENSION_MINIMA_PULGAR = 0.78;
+const SEPARACION_MINIMA_PULGAR = 0.1;
 const PUNTAS_DEDOS = [8, 12, 16, 20];
 const ARTICULACIONES_DEDOS = [6, 10, 14, 18];
 const GESTOS_POR_AMBIENTE = {
@@ -51,30 +53,41 @@ function clasificarGesto(landmarks) {
     );
   }
 
-  const pulgarExtendido = distancia2D(landmarks[4], landmarks[0])
-    > distancia2D(landmarks[2], landmarks[0]) * 1.15;
-  const dedosCurvados = dedosExtendidos.filter((extendido) => !extendido).length;
   const escalaMano = Math.max(distancia2D(landmarks[0], landmarks[9]), 0.001);
+  const dedosPlegados = dedosExtendidos.every((extendido) => !extendido);
+  const longitudPulgar = distancia2D(landmarks[2], landmarks[3])
+    + distancia2D(landmarks[3], landmarks[4]);
+  const extensionPulgar = longitudPulgar > 0
+    ? distancia2D(landmarks[2], landmarks[4]) / longitudPulgar
+    : 0;
+  const pulgarExtendido = extensionPulgar >= EXTENSION_MINIMA_PULGAR;
+  const separacionPulgar = escalaMano * SEPARACION_MINIMA_PULGAR;
   const pinzaPulgarIndice = distancia2D(landmarks[4], landmarks[8]) / escalaMano < 0.3;
 
+  if (
+    dedosPlegados
+    && pulgarExtendido
+    && landmarks[4].y > Math.max(landmarks[2].y, landmarks[3].y) + separacionPulgar
+  ) {
+    return "pulgar_abajo";
+  }
+  if (
+    dedosPlegados
+    && pulgarExtendido
+    && landmarks[4].y < Math.min(landmarks[2].y, landmarks[3].y) - separacionPulgar
+  ) {
+    return "pulgar_arriba";
+  }
   if (pinzaPulgarIndice && dedosExtendidos[1] && dedosExtendidos[2] && dedosExtendidos[3]) {
     return "ok";
   }
   if (dedosExtendidos[0] && dedosExtendidos[1] && !dedosExtendidos[2] && !dedosExtendidos[3]) {
     return "dos_dedos";
   }
-  if (pulgarExtendido && dedosCurvados === 4) {
-    if (landmarks[4].y < landmarks[0].y) {
-      return "pulgar_arriba";
-    }
-    if (landmarks[4].y > landmarks[0].y) {
-      return "pulgar_abajo";
-    }
-  }
   if (dedosExtendidos.every(Boolean)) {
     return "palma_abierta";
   }
-  if (dedosExtendidos.every((extendido) => !extendido)) {
+  if (dedosPlegados) {
     return "puño";
   }
   return "";
