@@ -10,8 +10,10 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="#" aria-label="SmartHome IA, inicio">
-      <span class="brand-mark" aria-hidden="true">⌂</span>
+    <a class="brand" href="#page-title" aria-label="SmartHome IA, ir al inicio">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false"><use href="recursos/iconos/sprite.svg#home"></use></svg>
+      </span>
       <span>SmartHome <span class="brand-accent">IA</span></span>
     </a>
     <p class="header-caption">Control inteligente para tu hogar</p>
@@ -45,16 +47,16 @@
           </div>
           <div class="device-grid">
             <article class="device-card apagado" data-artefacto="luz">
-              <span class="device-icon" aria-hidden="true">☼</span>
-              <div><h3>Luz</h3><p class="device-state">Apagado</p></div>
+              <span class="device-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="recursos/iconos/sprite.svg#light"></use></svg></span>
+              <div><h3>Luz</h3><p class="device-state" aria-live="polite">Apagado</p></div>
             </article>
             <article class="device-card apagado" data-artefacto="tv">
-              <span class="device-icon" aria-hidden="true">▣</span>
-              <div><h3>Televisor</h3><p class="device-state">Apagado</p></div>
+              <span class="device-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="recursos/iconos/sprite.svg#tv"></use></svg></span>
+              <div><h3>Televisor</h3><p class="device-state" aria-live="polite">Apagado</p></div>
             </article>
             <article class="device-card apagado" data-artefacto="ventilador">
-              <span class="device-icon" aria-hidden="true">✳</span>
-              <div><h3>Ventilador</h3><p class="device-state">Apagado</p></div>
+              <span class="device-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="recursos/iconos/sprite.svg#fan"></use></svg></span>
+              <div><h3>Ventilador</h3><p class="device-state" aria-live="polite">Apagado</p></div>
             </article>
           </div>
         </section>
@@ -69,16 +71,16 @@
           </div>
           <div class="device-grid">
             <article class="device-card apagado" data-artefacto="luz">
-              <span class="device-icon" aria-hidden="true">☼</span>
-              <div><h3>Luz</h3><p class="device-state">Apagado</p></div>
+              <span class="device-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="recursos/iconos/sprite.svg#light"></use></svg></span>
+              <div><h3>Luz</h3><p class="device-state" aria-live="polite">Apagado</p></div>
             </article>
             <article class="device-card apagado" data-artefacto="microondas">
-              <span class="device-icon" aria-hidden="true">▣</span>
-              <div><h3>Microondas</h3><p class="device-state">Apagado</p></div>
+              <span class="device-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="recursos/iconos/sprite.svg#microwave"></use></svg></span>
+              <div><h3>Microondas</h3><p class="device-state" aria-live="polite">Apagado</p></div>
             </article>
             <article class="device-card cerrado" data-artefacto="puerta">
-              <span class="device-icon" aria-hidden="true">▯</span>
-              <div><h3>Puerta</h3><p class="device-state">Cerrado</p></div>
+              <span class="device-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="recursos/iconos/sprite.svg#door"></use></svg></span>
+              <div><h3>Puerta</h3><p class="device-state" aria-live="polite">Cerrado</p></div>
             </article>
           </div>
         </section>
@@ -93,16 +95,16 @@
           </div>
           <div class="device-grid">
             <article class="device-card apagado" data-artefacto="luz">
-              <span class="device-icon" aria-hidden="true">☼</span>
-              <div><h3>Luz</h3><p class="device-state">Apagado</p></div>
+              <span class="device-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="recursos/iconos/sprite.svg#light"></use></svg></span>
+              <div><h3>Luz</h3><p class="device-state" aria-live="polite">Apagado</p></div>
             </article>
             <article class="device-card cerrado" data-artefacto="cortinas">
-              <span class="device-icon" aria-hidden="true">▥</span>
-              <div><h3>Cortinas</h3><p class="device-state">Cerrado</p></div>
+              <span class="device-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="recursos/iconos/sprite.svg#curtains"></use></svg></span>
+              <div><h3>Cortinas</h3><p class="device-state" aria-live="polite">Cerrado</p></div>
             </article>
             <article class="device-card apagado" data-artefacto="ventilador">
-              <span class="device-icon" aria-hidden="true">✳</span>
-              <div><h3>Ventilador</h3><p class="device-state">Apagado</p></div>
+              <span class="device-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="recursos/iconos/sprite.svg#fan"></use></svg></span>
+              <div><h3>Ventilador</h3><p class="device-state" aria-live="polite">Apagado</p></div>
             </article>
           </div>
         </section>
@@ -118,7 +120,7 @@
             <span class="control-indicator" aria-hidden="true">●</span>
           </div>
           <div class="camera-frame">
-            <video id="camera-video" autoplay playsinline muted aria-label="Vista de la cámara"></video>
+            <video id="camera-video" autoplay playsinline muted aria-label="Vista previa de la cámara para reconocer gestos"></video>
             <canvas id="camera-canvas" aria-hidden="true"></canvas>
             <p id="camera-placeholder" class="camera-placeholder">La cámara está desactivada</p>
           </div>
@@ -163,7 +165,7 @@
         </div>
         <span class="history-count" id="history-count" aria-label="Eventos registrados">0</span>
       </div>
-      <ol id="historial-acciones" class="history-list" aria-live="polite">
+      <ol id="historial-acciones" class="history-list" aria-live="polite" aria-relevant="additions removals">
         <li class="history-empty">Todavía no hay acciones registradas.</li>
       </ol>
     </aside>
