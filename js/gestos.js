@@ -1,155 +1,126 @@
-let callbackActivo = null;
-let flujoCamara = null;
-let detectorManos = null;
-let animacionCamara = null;
-let ultimoGesto = "";
-let ultimoGestoEn = 0;
+const videoElement = document.getElementsByClassName('input_video')[0];
+const canvasElement = document.getElementsByClassName('output_canvas')[0];
+const canvasCtx = canvasElement.getContext('2d');
 
-function identificarGesto(landmarks) {
-  const puntas = [8, 12, 16, 20];
-  const articulaciones = [6, 10, 14, 18];
-  const dedosExtendidos = puntas.reduce((total, punta, indice) => (
-    total + (landmarks[punta].y < landmarks[articulaciones[indice]].y ? 1 : 0)
-  ), 0);
-
-  if (dedosExtendidos >= 4) {
-    return "palma_abierta";
-  }
-  if (dedosExtendidos === 0) {
-    return "puño";
-  }
-  return "";
+export let gestures = {
+    thumbsup: false,
+    thumbsdown: false,
+    openHand: false,
+    fist: false,
+    ok: false,
+    atLeft: false,
+    atRight: false,
+    fingerCount: 0
 }
+function dist_(a, b) { return ((a.x - b.x) ** 2 + (a.y - b.y) ** 2) ** 0.5}
+function dist3_(a, b) { return ((a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2) ** 0.5}
 
-function publicarGesto(gesto) {
-  const ahora = Date.now();
-  if (!gesto || (gesto === ultimoGesto && ahora - ultimoGestoEn < 1200)) {
-    return;
-  }
-
-  ultimoGesto = gesto;
-  ultimoGestoEn = ahora;
-  callbackActivo({ gesto });
-}
-
-function actualizarEstadoCamara(mensaje, error = false) {
-  const estado = document.querySelector("#gesture-status");
-  if (estado) {
-    estado.textContent = mensaje;
-    estado.setAttribute("aria-live", error ? "assertive" : "polite");
-  }
-}
-
-async function procesarFotograma(video) {
-  if (!detectorManos || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
-    return;
-  }
-
-  await detectorManos.send({ image: video });
-}
-
-async function iniciarCamara() {
-  const boton = document.querySelector("#camera-toggle");
-  const video = document.querySelector("#camera-video");
-  const marco = document.querySelector(".camera-frame");
-
-  if (flujoCamara) {
-    flujoCamara.getTracks().forEach((pista) => pista.stop());
-    flujoCamara = null;
-    detectorManos = null;
-    if (animacionCamara !== null) {
-      cancelAnimationFrame(animacionCamara);
-      animacionCamara = null;
+export function getGestures(hand){
+    if (!hand || hand.length < 21) {
+        return {
+            thumbsup: false,
+            thumbsdown: false,
+            openHand: false,
+            fist: false,
+            ok: false,
+            atLeft: false,
+            atRight: false,
+            fingerCount: 0
+        }
     }
-    video.srcObject = null;
-    marco.classList.remove("is-streaming");
-    boton.textContent = "Activar cámara";
-    actualizarEstadoCamara("Cámara desactivada.");
-    return;
-  }
+    const scale = Math.max(dist3_(hand[0], hand[9]), 0.001)
+    const thumbCurl = dist3_(hand[4], hand[0]) / scale - dist3_(hand[2], hand[0]) / scale
+    const indexCurl = dist3_(hand[8], hand[0]) / scale - dist3_(hand[5], hand[0]) / scale
+    const middleCurl = dist3_(hand[12], hand[0]) / scale - dist3_(hand[9], hand[0]) / scale
+    const ringCurl = dist3_(hand[16], hand[0]) / scale - dist3_(hand[13], hand[0]) / scale
+    const pinkyCurl = dist3_(hand[20], hand[0]) / scale - dist3_(hand[17], hand[0]) / scale
+    const pinch = dist3_(hand[4], hand[8]) / scale
 
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    actualizarEstadoCamara("Este navegador no permite acceder a la cámara.", true);
-    return;
-  }
-  if (typeof window.Hands !== "function") {
-    actualizarEstadoCamara("No se pudo cargar MediaPipe Hands. Comprueba tu conexión e inténtalo de nuevo.", true);
-    return;
-  }
+    const tc = thumbCurl < 0.15
+    const ic = indexCurl < 0.3
+    const mc = middleCurl < 0.3
+    const rc = ringCurl < 0.3
+    const pc = pinkyCurl < 0.3
 
-  try {
-    flujoCamara = await navigator.mediaDevices.getUserMedia({
-      audio: false,
-      video: { facingMode: "user" }
-    });
-    video.srcObject = flujoCamara;
-    await video.play();
-
-    detectorManos = new window.Hands({
-      locateFile: (archivo) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${archivo}`
-    });
-    detectorManos.setOptions({
-      maxNumHands: 1,
-      modelComplexity: 0,
-      minDetectionConfidence: 0.65,
-      minTrackingConfidence: 0.6
-    });
-    detectorManos.onResults((resultados) => {
-      const landmarks = resultados.multiHandLandmarks && resultados.multiHandLandmarks[0];
-      publicarGesto(landmarks ? identificarGesto(landmarks) : "");
-    });
-
-    const revisarFotograma = async () => {
-      if (!flujoCamara) {
-        return;
-      }
-      try {
-        await procesarFotograma(video);
-      } catch (error) {
-        actualizarEstadoCamara(`Error al procesar el gesto: ${error.message}`, true);
-        detenerCamara(video, marco, boton);
-        return;
-      }
-      animacionCamara = requestAnimationFrame(revisarFotograma);
-    };
-
-    marco.classList.add("is-streaming");
-    boton.textContent = "Desactivar cámara";
-    actualizarEstadoCamara("Cámara activa. Muestra la palma abierta o cierra el puño.");
-    revisarFotograma();
-  } catch (error) {
-    detenerCamara(video, marco, boton);
-    actualizarEstadoCamara(`No se pudo iniciar la cámara: ${error.message}`, true);
-  }
+    return {
+        thumbsup: !tc && ic && mc && rc && pc && hand[4].y < hand[0].y,
+        thumbsdown: !tc && ic && mc && rc && pc && hand[4].y > hand[0].y,
+        openHand: !tc && !ic && !mc && !rc && !pc,
+        fist: tc && ic && mc && rc && pc,
+        ok: pinch < 0.25 && !mc && !rc && !pc,
+        fingerCount: [tc, ic, mc, rc, pc].filter(e => !e).length,
+        atLeft: hand[0].x > 0.8,
+        atRight: hand[0].x < 0.2
+    }
 }
 
-function detenerCamara(video, marco, boton) {
-  if (flujoCamara) {
-    flujoCamara.getTracks().forEach((pista) => pista.stop());
-    flujoCamara = null;
-  }
-  detectorManos = null;
-  if (animacionCamara !== null) {
-    cancelAnimationFrame(animacionCamara);
-    animacionCamara = null;
-  }
-  video.srcObject = null;
-  marco.classList.remove("is-streaming");
-  boton.textContent = "Activar cámara";
+export function onResults(results) {
+    canvasCtx.save();
+    canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+    canvasCtx.drawImage(results.image, 0, 0, canvasElement.width, canvasElement.height);
+    if (results.multiHandLandmarks) {
+        if (results.multiHandLandmarks.length){
+            let hand = results.multiHandLandmarks[0]
+            gestures = getGestures(hand)
+            //document.getElementById('logger').innerHTML = hand.map((l, i) => `<p>${i} = x: ${l.x.toFixed(4)}, y: ${l.y.toFixed(4)}, z:${l.z.toFixed(4)}</p>`).join(' ')
+
+            // let scale = Math.max(dist3_(hand[0], hand[9]), 0.001)
+            // let thumbCurl = dist3_(hand[4], hand[0]) / scale - dist3_(hand[2], hand[0]) / scale
+            // let indexCurl = dist3_(hand[8], hand[0]) / scale - dist3_(hand[5], hand[0]) / scale
+            // let middleCurl = dist3_(hand[12], hand[0]) / scale - dist3_(hand[9], hand[0]) / scale
+            // let ringCurl = dist3_(hand[16], hand[0]) / scale - dist3_(hand[13], hand[0]) / scale
+            // let pinkyCurl = dist3_(hand[20], hand[0]) / scale - dist3_(hand[17], hand[0]) / scale
+            // let pinch = dist3_(hand[4], hand[8]) / scale
+
+            // let tc = thumbCurl < 0.15
+            // let ic = indexCurl < 0.3
+            // let mc = middleCurl < 0.3
+            // let rc = ringCurl < 0.3
+            // let pc = pinkyCurl < 0.3
+
+            // document.getElementById('curls').innerHTML = `
+            //     <p>scale: ${scale.toFixed(4)}</p>
+            //     <p>thumbCurl: ${thumbCurl.toFixed(4)}</p>
+            //     <p>indexCurl: ${indexCurl.toFixed(4)}</p>
+            //     <p>middleCurl: ${middleCurl.toFixed(4)}</p>
+            //     <p>ringCurl: ${ringCurl.toFixed(4)}</p>
+            //     <p>pinkyCurl: ${pinkyCurl.toFixed(4)}</p>
+            //     <p>pinch: ${pinch.toFixed(4)}</p>
+            //     <p>xRef: ${hand[0].x}</p>
+            //     <p>yRef: ${hand[0].y}</p>
+            // `
+
+            // document.getElementById('gestures').innerHTML = `
+            //     <p>thumbsup: ${!tc && ic && mc && rc && pc && hand[4].y < hand[0].y}</p>
+            //     <p>thumbsdown: ${!tc && ic && mc && rc && pc && hand[4].y > hand[0].y}</p>
+            //     <p>openHand: ${!tc && !ic && !mc && !rc && !pc}</p>
+            //     <p>fist: ${tc && ic && mc && rc && pc}</p>
+            //     <p>ok: ${pinch < 0.25 && !mc && !rc && !pc}</p>
+            //     <p>n fingers: ${[tc, ic, mc, rc, pc].filter(e => !e).length}</p>
+            //     <p>at left: ${hand[0].x > 0.8}</p>
+            //     <p>at right: ${hand[0].x < 0.2}</p>
+            // `
+        } else { gestures = getGestures(null) }
+        for (const landmarks of results.multiHandLandmarks) {
+            drawConnectors(canvasCtx, landmarks, HAND_CONNECTIONS, {color: '#00FF00', lineWidth: 5});
+            drawLandmarks(canvasCtx, landmarks, {color: '#FF0000', lineWidth: 2});
+        }
+    } else { gestures = getGestures(null) }
+    canvasCtx.restore();
 }
 
-export function iniciarControlGestos(callbackComando) {
-  callbackActivo = callbackComando;
-  document.querySelector("#camera-toggle").addEventListener("click", iniciarCamara);
-}
+const hands = new Hands({locateFile: (file) => { return `./node_modules/@mediapipe/hands/${file}` }})
+hands.setOptions({
+    maxNumHands: 2,
+    modelComplexity: 1,
+    minDetectionConfidence: 0.5,
+    minTrackingConfidence: 0.5
+})
+hands.onResults(onResults)
 
-export function simularGesto(gesto, ambiente) {
-  const gestosPermitidos = ["palma_abierta", "puño"];
-  if (!gestosPermitidos.includes(gesto)) {
-    throw new Error(`Gesto de prueba no reconocido: ${gesto}`);
-  }
-  if (!callbackActivo) {
-    throw new Error("El control por gestos todavía no está inicializado.");
-  }
-  callbackActivo({ gesto, ambiente });
-}
+const camera = new Camera(videoElement, {
+    onFrame: async () => { await hands.send({image: videoElement}) },
+    width: 512,
+    height: 256
+})
+camera.start();
