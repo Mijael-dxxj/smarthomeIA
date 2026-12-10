@@ -23,6 +23,7 @@ Base de una aplicación de hogar inteligente construida con HTML5, CSS3 y JavaSc
 │   ├── iconos/
 │   └── sonidos/
 └── documentacion/
+    └── controles.md
 ```
 
 Los directorios vacíos incluyen `.gitkeep` para que Git los conserve.
@@ -31,15 +32,15 @@ Los directorios vacíos incluyen `.gitkeep` para que Git los conserve.
 
 Sirve la carpeta desde un servidor HTTP local y abre `index.html` en el navegador. La cámara y el micrófono requieren un contexto seguro (HTTPS o `localhost`) y permiso explícito del usuario. Los simuladores de aplausos funcionan sin permisos ni hardware.
 
-## Controles de prueba
+## Mapa de controles
 
-- **Palma abierta:** enciende la luz del ambiente activo.
-- **Puño:** apaga la luz del ambiente activo.
-- **Un aplauso:** alterna la luz.
-- **Dos aplausos:** alterna el dispositivo secundario (televisor, microondas o cortinas según el ambiente).
-- **Simuladores:** los botones de gestos y aplausos activan los comandos anteriores sin cámara ni micrófono.
+- **Sala:** pulgar arriba/abajo enciende/apaga el televisor; palma abierta/puño enciende/apaga el ventilador.
+- **Cocina:** gesto OK/puño enciende/apaga el microondas virtual; dos dedos/palma abierta abre/cierra la puerta.
+- **Dormitorio:** mano hacia la derecha/izquierda abre/cierra las cortinas; pulgar arriba/abajo enciende/apaga el ventilador.
+- **Todos los ambientes:** un aplauso enciende la luz y dos aplausos consecutivos la apagan.
+- **Simuladores:** prueban el mismo flujo de estado e historial sin cámara ni micrófono.
 
-MediaPipe Hands se utiliza para detectar la mano y sus landmarks; TensorFlow.js está enlazado como base para integrar posteriormente un modelo propio. Los recursos de cámara/audio se solicitan solo al activar sus controles.
+MediaPipe Hands detecta landmarks y `js/gestos.js` clasifica los gestos con heurísticas geométricas. TensorFlow.js está incluido como base para una posible integración futura; no hay un modelo entrenado en el repositorio. La implementación experimental en `modelos/modelo-gestos/gestos.js` no se carga. Los recursos de cámara/audio se solicitan solo al activar sus controles. Consulta [documentacion/controles.md](./documentacion/controles.md) para el mapeo completo y los pasos de prueba.
 
 ## Módulos y colaboración
 

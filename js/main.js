@@ -16,7 +16,8 @@ function iniciarAplicacion() {
           comando.gesto ? "#gesture-status" : "#audio-status"
         );
         if (estadoComando) {
-          estadoComando.textContent = `No hay un dispositivo para abrir o cerrar en ${ambiente}.`;
+          const entrada = comando.gesto || comando.sonido || "comando";
+          estadoComando.textContent = `No hay una acción asignada a "${entrada}" en ${ambiente}.`;
         }
         return;
       }

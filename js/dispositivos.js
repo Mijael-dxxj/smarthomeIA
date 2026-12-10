@@ -4,10 +4,25 @@ import {
   obtenerEstadoDispositivo
 } from "./casa.js";
 
-const DISPOSITIVO_SECUNDARIO = {
-  sala: "tv",
-  cocina: "microondas",
-  dormitorio: "cortinas"
+const COMANDOS_GESTO = {
+  sala: {
+    pulgar_arriba: { artefacto: "tv", accion: "encender" },
+    pulgar_abajo: { artefacto: "tv", accion: "apagar" },
+    palma_abierta: { artefacto: "ventilador", accion: "encender" },
+    puño: { artefacto: "ventilador", accion: "apagar" }
+  },
+  cocina: {
+    ok: { artefacto: "microondas", accion: "encender" },
+    puño: { artefacto: "microondas", accion: "apagar" },
+    dos_dedos: { artefacto: "puerta", accion: "abrir" },
+    palma_abierta: { artefacto: "puerta", accion: "cerrar" }
+  },
+  dormitorio: {
+    pulgar_arriba: { artefacto: "ventilador", accion: "encender" },
+    pulgar_abajo: { artefacto: "ventilador", accion: "apagar" },
+    mano_derecha: { artefacto: "cortinas", accion: "abrir" },
+    mano_izquierda: { artefacto: "cortinas", accion: "cerrar" }
+  }
 };
 
 const ESTADOS_ENERGIA = ["apagado", "encendido"];
@@ -40,12 +55,6 @@ export function ejecutarAccionDispositivo({ ambiente, artefacto, accion }) {
 
 function resolverComando({ gesto, sonido, ambiente }) {
   if (gesto) {
-    if (gesto === "palma_abierta") {
-      return { artefacto: "luz", accion: "encender" };
-    }
-    if (gesto === "puño") {
-      return { artefacto: "luz", accion: "apagar" };
-    }
     if (gesto === "abrir" || gesto === "cerrar") {
       const dispositivos = obtenerEstadoCasa()[ambiente];
       if (!dispositivos) {
@@ -59,14 +68,22 @@ function resolverComando({ gesto, sonido, ambiente }) {
       }
       return { artefacto, accion: gesto };
     }
-    throw new Error(`Gesto no reconocido: ${gesto}`);
+
+    const comandoAmbiente = COMANDOS_GESTO[ambiente]?.[gesto];
+    if (!comandoAmbiente) {
+      if (!COMANDOS_GESTO[ambiente]) {
+        throw new Error(`Ambiente no reconocido: ${ambiente}`);
+      }
+      return null;
+    }
+    return comandoAmbiente;
   }
 
   if (sonido === "un_aplauso") {
-    return { artefacto: "luz", accion: "alternar" };
+    return { artefacto: "luz", accion: "encender" };
   }
   if (sonido === "dos_aplausos") {
-    return { artefacto: DISPOSITIVO_SECUNDARIO[ambiente], accion: "alternar" };
+    return { artefacto: "luz", accion: "apagar" };
   }
   throw new Error("El comando debe incluir un gesto o un sonido reconocido.");
 }

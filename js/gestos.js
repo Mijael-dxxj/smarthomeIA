@@ -1,7 +1,13 @@
 const ENLACE_HANDS = "https://cdn.jsdelivr.net/npm/@mediapipe/hands/";
 const TIEMPO_LIBERACION_GESTO_MS = 350;
+const DESPLAZAMIENTO_GESTO_X = 0.16;
 const PUNTAS_DEDOS = [8, 12, 16, 20];
 const ARTICULACIONES_DEDOS = [6, 10, 14, 18];
+const GESTOS_POR_AMBIENTE = {
+  sala: new Set(["pulgar_arriba", "pulgar_abajo", "palma_abierta", "puño"]),
+  cocina: new Set(["ok", "puño", "dos_dedos", "palma_abierta"]),
+  dormitorio: new Set(["pulgar_arriba", "pulgar_abajo", "mano_derecha", "mano_izquierda"])
+};
 
 let callbackComando = null;
 let elementosControl = null;
@@ -14,6 +20,8 @@ let deteniendoCamara = false;
 let procesandoFotograma = false;
 let ultimoGesto = "";
 let temporizadorLiberacionGesto = null;
+let centroManoAnterior = null;
+let origenMovimientoX = null;
 let listenerRegistrado = false;
 
 function mostrarEstado(mensaje, esError = false) {
@@ -31,19 +39,73 @@ function establecerEstadoCamara(activa) {
   elementosControl.boton.setAttribute("aria-pressed", String(activa));
 }
 
+function distancia2D(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
 function clasificarGesto(landmarks) {
-  let dedosExtendidos = 0;
+  const dedosExtendidos = [];
   for (let indice = 0; indice < PUNTAS_DEDOS.length; indice += 1) {
-    if (landmarks[PUNTAS_DEDOS[indice]].y < landmarks[ARTICULACIONES_DEDOS[indice]].y) {
-      dedosExtendidos += 1;
-    }
+    dedosExtendidos.push(
+      landmarks[PUNTAS_DEDOS[indice]].y < landmarks[ARTICULACIONES_DEDOS[indice]].y
+    );
   }
 
-  if (dedosExtendidos >= 4) {
+  const pulgarExtendido = distancia2D(landmarks[4], landmarks[0])
+    > distancia2D(landmarks[2], landmarks[0]) * 1.15;
+  const dedosCurvados = dedosExtendidos.filter((extendido) => !extendido).length;
+  const escalaMano = Math.max(distancia2D(landmarks[0], landmarks[9]), 0.001);
+  const pinzaPulgarIndice = distancia2D(landmarks[4], landmarks[8]) / escalaMano < 0.3;
+
+  if (pinzaPulgarIndice && dedosExtendidos[1] && dedosExtendidos[2] && dedosExtendidos[3]) {
+    return "ok";
+  }
+  if (dedosExtendidos[0] && dedosExtendidos[1] && !dedosExtendidos[2] && !dedosExtendidos[3]) {
+    return "dos_dedos";
+  }
+  if (pulgarExtendido && dedosCurvados === 4) {
+    if (landmarks[4].y < landmarks[0].y) {
+      return "pulgar_arriba";
+    }
+    if (landmarks[4].y > landmarks[0].y) {
+      return "pulgar_abajo";
+    }
+  }
+  if (dedosExtendidos.every(Boolean)) {
     return "palma_abierta";
   }
-  if (dedosExtendidos === 0) {
+  if (dedosExtendidos.every((extendido) => !extendido)) {
     return "puño";
+  }
+  return "";
+}
+
+function detectarMovimientoHorizontal(landmarks) {
+  const centroActual = [0, 5, 9, 13, 17].reduce(
+    (suma, indice) => suma + landmarks[indice].x,
+    0
+  ) / 5;
+
+  if (centroManoAnterior === null || origenMovimientoX === null) {
+    centroManoAnterior = centroActual;
+    origenMovimientoX = centroActual;
+    return "";
+  }
+
+  const diferencia = centroActual - centroManoAnterior;
+  centroManoAnterior = centroActual;
+  if (Math.abs(diferencia) < 0.003) {
+    return "";
+  }
+
+  const desplazamiento = centroActual - origenMovimientoX;
+  if (desplazamiento > DESPLAZAMIENTO_GESTO_X) {
+    origenMovimientoX = centroActual;
+    return "mano_derecha";
+  }
+  if (desplazamiento < -DESPLAZAMIENTO_GESTO_X) {
+    origenMovimientoX = centroActual;
+    return "mano_izquierda";
   }
   return "";
 }
@@ -54,6 +116,7 @@ function programarLiberacionGesto() {
   }
   temporizadorLiberacionGesto = setTimeout(() => {
     ultimoGesto = "";
+    origenMovimientoX = centroManoAnterior;
     temporizadorLiberacionGesto = null;
   }, TIEMPO_LIBERACION_GESTO_MS);
 }
@@ -78,12 +141,26 @@ function procesarResultados(resultados) {
   const landmarks = resultados.multiHandLandmarks?.[0];
   if (!landmarks) {
     contextoCanvas.clearRect(0, 0, elementosControl.canvas.width, elementosControl.canvas.height);
+    centroManoAnterior = null;
+    origenMovimientoX = null;
     programarLiberacionGesto();
     return;
   }
 
   dibujarLandmarks(landmarks);
-  const gesto = clasificarGesto(landmarks);
+  const ambiente = document.querySelector("#ambiente-activo")?.value;
+  const gestoClasificado = clasificarGesto(landmarks);
+  const movimiento = ambiente === "dormitorio"
+    ? detectarMovimientoHorizontal(landmarks)
+    : "";
+  const gesto = GESTOS_POR_AMBIENTE[ambiente]?.has(gestoClasificado)
+    ? gestoClasificado
+    : movimiento || gestoClasificado;
+  if (!GESTOS_POR_AMBIENTE[ambiente]?.has(gesto)) {
+    programarLiberacionGesto();
+    return;
+  }
+
   if (!gesto) {
     programarLiberacionGesto();
     return;
@@ -117,6 +194,8 @@ async function limpiarCamara() {
     temporizadorLiberacionGesto = null;
   }
   ultimoGesto = "";
+  centroManoAnterior = null;
+  origenMovimientoX = null;
   if (idFotograma !== null) {
     cancelAnimationFrame(idFotograma);
     idFotograma = null;
@@ -286,11 +365,16 @@ export function iniciarControlGestos(callback) {
 }
 
 export function simularGesto(gesto, ambiente) {
-  if (gesto !== "palma_abierta" && gesto !== "puño") {
+  const ambienteActivo = obtenerAmbiente(ambiente);
+  if (!GESTOS_POR_AMBIENTE[ambienteActivo]) {
+    throw new Error(`Ambiente no reconocido: ${ambienteActivo}`);
+  }
+  const gestosConocidos = new Set(Object.values(GESTOS_POR_AMBIENTE).flatMap((gestos) => [...gestos]));
+  if (!gestosConocidos.has(gesto)) {
     throw new Error(`Gesto de prueba no reconocido: ${gesto}`);
   }
   if (typeof callbackComando !== "function") {
     throw new Error("El control por gestos todavía no está inicializado.");
   }
-  callbackComando({ gesto, ambiente: obtenerAmbiente(ambiente) });
+  callbackComando({ gesto, ambiente: ambienteActivo });
 }
